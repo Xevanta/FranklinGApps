@@ -1,0 +1,39 @@
+# macOS / editor files
+.DS_Store
+*.swp
+*~
+
+# Device backups: may contain serial numbers, keys, and personal data
+backups/
+*.img
+*.bin
+*.tgz
+
+# Downloaded third-party APKs (the script downloads Magisk when needed)
+Magisk-*.apk
+
+# Logs and temporary output
+*.log
+*.tmp
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Java / D8 build output
+*.class
+src/**/build/
+src/**/out/
+
+# Duplicate/generated JARs; the required runtime JAR is lib/Tr069Exec.jar
+/Tr069Exec.jar
+/src/tr069exec/Tr069Exec.jar
+
+
+# FranklinGApps release packages
+FranklinGApps-Toolkit-v1.0.zip
+FranklinGApps-Android11-ARMv7.zip
+
+# Personal/project documentation maintained separately
+README.md
+LICENSE
