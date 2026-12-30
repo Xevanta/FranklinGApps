@@ -1,48 +1,119 @@
-# Package Notes — Jio JHS D200 v3 (`franklin`)
+# FranklinGApps — Package Notes
 
-Confirmed working only on the Jio JHS D200 v3 as of the date below. No other devices have been tested. User-facing setup, safety warnings, and restore instructions live in [README.md](README.md), including the bricking and device-compatibility warnings. This file records the package's verification status for maintainers.
+**Project:** FranklinGApps  
+**Target:** Jio JHS Series Android TV Set-Top Boxes  
+**Android:** 11 (SDK 30)  
+**Architecture:** ARMv7 (`armeabi-v7a`)  
+**Repository:** https://github.com/Xevanta/FranklinGApps
 
-## Package contents
+> [!WARNING]
+> This project and its installation guide are intended **exclusively for Jio JHS Series STBs**. Do not use them on other Jio STB series. Rooting, bootloader modification and partition operations carry a risk of data loss or permanent device damage.
 
-| Path | Purpose |
-|---|---|
-| `jio_stb_root.sh` | Main entry point: `status`, `root`, `unlock`, `magisk`, `full`, `restore-env`, and `restore-boot` |
+## 1. Package Contents
+
+| File / Directory | Description |
+| --- | --- |
+| `jio_stb_root.sh` | Main toolkit entry point: `status`, `root`, `unlock`, `magisk`, `full`, `restore-env` and `restore-boot` |
 | `full_backup.sh` | Dynamic partition backup with per-file checksum verification |
 | `restore_backup.sh` | Restore helper for full-backup images |
 | `lib/Tr069Exec.jar` | DEX Binder client for the stock `tr069native` daemon |
-| `lib/envpatch.py` | U-Boot environment inspection, lock patching, and CRC verification |
+| `lib/envpatch.py` | U-Boot environment inspection, lock patching and CRC verification |
 | `src/` | Java sources and rebuild notes |
-| `README.md` / `QUICKSTART.md` | Full guide and short first-run guide |
-| `EXAMPLE_OUTPUT.md` | Example command output |
+| `README.md` / `QUICKSTART.md` | Full installation guide and quick-start instructions |
+| `EXAMPLE_OUTPUT.md` | Example toolkit command output |
 | `LICENSE` | MIT license for this project's original code |
 
-The Magisk APK is **not tracked in Git**. The main script downloads the verified release when needed, or accepts `--apk`.
+**Magisk APK:** Not tracked in Git. The main script downloads the verified release when required or accepts a custom APK through `--apk`.
 
-## Verified configuration
+## 2. Compatibility & Testing
 
-- Device: Jio JHS D200 v3 (model `JHSD200`, codename `franklin`)
-- Fingerprint: `Jio/UHDHybridSTB/franklin:11/11.3.46/20260917:user/release-keys`
-- SoC: Amlogic **S905X2-class (G12A)**
-- Userspace: 32-bit `armeabi-v7a`
-- Kernel: 4.9.269 (64-bit)
-- GPU: Mali-G31 / Bifrost
-- Date verified: 2026-11-02
+### FranklinGApps Module
 
-## End-to-end tested behavior
+The Android 11 ARMv7 GApps package has been tested on the following Jio JHS Series devices:
 
-1. UID 0 command execution through the stock `tr069native` Binder service.
-2. Bootloader unlock through a raw environment-partition write with CRC-valid readback.
-3. Headless boot patching with Magisk's official scripts and SHA-256-verified flashing.
-4. Automatic environment and boot backups before modification.
-5. Model, encryption-state, confirmation, and readback safety checks.
+| Device | Model / Variant | GApps Testing |
+| --- | --- | --- |
+| Jio B200 V5 | B200 V5 | Tested |
+| Jio C200 V3 | C200 V3 | Tested |
+| Jio C200 V5 | C200 V5 | Tested |
+| Jio D200 V3 | `JHSD200` | Tested |
 
-## Build and validation notes
+**Target configuration:** Android 11, SDK 30, 32-bit ARMv7 userspace (`armeabi-v7a`).
 
-- Rebuild notes for `lib/Tr069Exec.jar`: [src/tr069exec/README.md](src/tr069exec/README.md).
-- `lib/envpatch.py` was checked against a real environment dump.
-- Shell sources should pass `bash -n`; Python sources should pass `py_compile` before release.
-- The required runtime JAR is `lib/Tr069Exec.jar`; generated classes, DEX output, duplicate JARs, APKs, caches, and backups are excluded by `.gitignore`.
+Compatibility may vary depending on firmware versions and device configurations. Testing on one firmware does not guarantee compatibility with every firmware release.
 
-## Distribution warning
+### Rooting Toolkit
 
-This directory is the standalone public package. Do not copy firmware dumps, extracted vendor partitions, DRM material, backup directories, local logs, or research files from any private workspace into it. Always review the staged files—not only the working directory—before publishing.
+The rooting toolkit has also been tested on the Jio JHS devices listed above:
+
+| Device | Rooting Toolkit Testing |
+| --- | --- |
+| Jio B200 V5 | Tested |
+| Jio C200 V3 | Tested |
+| Jio C200 V5 | Tested |
+| Jio D200 V3 (`JHSD200`, `franklin`) | Tested |
+
+Testing applies to the device and firmware configurations used during verification. It does not guarantee identical behavior on every firmware release or hardware revision.
+
+## 3. Verified D200 V3 Configuration
+
+The following detailed configuration was recorded for the Jio JHS D200 V3 test device:
+
+| Component | Verified Configuration |
+| --- | --- |
+| Device | Jio JHS D200 V3 |
+| Model | `JHSD200` |
+| Codename | `franklin` |
+| Build fingerprint | `Jio/UHDHybridSTB/franklin:11/11.3.46/20260917:user/release-keys` |
+| SoC | Amlogic S905X2-class (G12A) |
+| Userspace | 32-bit `armeabi-v7a` |
+| Kernel | 4.9.269 (64-bit) |
+| GPU | Mali-G31 / Bifrost |
+| Verification date | 2026-11-02 |
+
+## 4. Verified Toolkit Operations
+
+The toolkit workflow has been tested on the JHS models listed in the compatibility section. Verified operations include:
+
+1. **Root access:** UID 0 command execution through the stock `tr069native` Binder service.
+2. **Bootloader unlocking:** Environment-partition modification with CRC-valid readback.
+3. **Magisk installation:** Headless boot patching using Magisk's official scripts and SHA-256-verified flashing.
+4. **Automatic backups:** Environment and boot backups created before modification.
+5. **Safety checks:** Device model, encryption state, user confirmation and readback validation.
+
+Device-specific firmware differences may affect results. Review the detected model, build information and backup paths before confirming any operation.
+
+## 5. Build & Validation
+
+- `lib/Tr069Exec.jar` rebuild instructions: `src/tr069exec/README.md`.
+- `lib/envpatch.py` has been checked against a real U-Boot environment dump.
+- Validate shell scripts using `bash -n`.
+- Validate Python sources using `py_compile`.
+- The required runtime JAR is `lib/Tr069Exec.jar`.
+- Generated classes, DEX output, duplicate JARs, APKs, caches and backup files are excluded through `.gitignore`.
+
+## 6. Safety & Recovery
+
+- Create and verify a full backup before performing root or bootloader operations.
+- Never restore partition images from another STB model or incompatible firmware.
+- Incorrect partition writes can permanently brick the device.
+- Follow the device-specific backup and recovery instructions in `README.md`.
+- Do not use this project on non-JHS Series STBs.
+
+## 7. Distribution Guidelines
+
+This repository contains the standalone public project package. Keep private research and device-specific data out of public releases.
+
+**Never publish:**
+
+- Firmware dumps or extracted vendor partitions.
+- DRM-related proprietary material.
+- Personal backup directories or partition images.
+- Local debugging logs containing sensitive information.
+- Private research files or unrelated development artifacts.
+
+Before every release, inspect the staged Git changes (`git diff --cached --stat` and `git status`) rather than reviewing only the working directory.
+
+---
+
+**FranklinGApps** is an independent community project and is not affiliated with, endorsed by or supported by Jio.
