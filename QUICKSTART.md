@@ -1,11 +1,17 @@
-# Quick Start — Jio JHS D200 v3 Root
+# Quick Start — Jio JHS Series Rooting Toolkit
 
-> [!WARNING]
-> **Confirmed working only on the Jio JHS D200 v3 (`JHSD200` / `franklin`). No other devices have been tested.** Raw partition writes can brick the STB. Read the [full safety warnings](README.md#read-before-flashing--do-not-skip), use stable power/networking, and keep every backup. Backups contain private device data—never upload them.
+> [!CAUTION]
+> **Supported scope: Jio JHS Series STBs only.** The rooting toolkit has been tested on the Jio JHS B200 V5, C200 V3, C200 V5 and D200 V3. Do not use this guide or toolkit on other Jio STB series.
+>
+> Rooting, bootloader unlocking and raw partition writes can cause data loss or permanently brick your device. Read the [safety instructions](README.md#read-before-flashing--do-not-skip) before proceeding. Keep stable power and network connectivity throughout the process.
+>
+> Backups may contain private device information. Store them securely and never upload or share them.
 
-## 1. Get ADB access to your box
+## 1. Enable ADB Access
 
-If network ADB is already on, skip to step 2. Otherwise, follow the JHS instructions in **[ilikechocopies/sideload-jiostb](https://github.com/ilikechocopies/sideload-jiostb)**, the original ADB-setup repository maintained by **Vishal Beniwal**:
+If network ADB is already enabled on your STB, continue to step 2.
+
+Otherwise, follow the JHS-specific setup guide in **[ilikechocopies/sideload-jiostb](https://github.com/ilikechocopies/sideload-jiostb)**, maintained by **Vishal Beniwal**:
 
 ```bash
 git clone https://github.com/ilikechocopies/sideload-jiostb
@@ -13,59 +19,124 @@ cd sideload-jiostb
 ./jhs/run_acs.sh
 ```
 
-Use that repository's full guide for DNS, Docker, and proxy setup. Then return to this repository and verify ADB:
+Follow that repository's instructions for DNS, Docker and proxy configuration.
+
+Once ADB access is available, return to the FranklinGApps repository.
+
+Connect to your STB (replace the example address with your STB's IP):
 
 ```bash
-adb connect 192.168.1.100:5555   # replace with your box's IP
-adb devices                       # status must be "device"
+adb connect 192.168.1.100:5555
+adb devices
 ```
 
-## 2. Inspect, then run the root script
+Make sure your STB appears with the state `device`.
 
-From this repository's directory:
+If it shows `unauthorized` or `offline`, resolve that before continuing.
+
+## 2. Verify the Device and Run the Toolkit
+
+Run the following commands from the FranklinGApps repository directory:
 
 ```bash
 chmod +x jio_stb_root.sh full_backup.sh restore_backup.sh
 
-# Confirm the detected model/fingerprint and current state
+# Inspect the detected model, build fingerprint and device state
 ./jio_stb_root.sh --ip 192.168.1.100 status
 
 # Preview the unlock operation without writing to flash
 ./jio_stb_root.sh --ip 192.168.1.100 unlock --dry-run
+```
 
-# Full chain (root + unlock + Magisk) — env/boot backups are automatic
+Replace `192.168.1.100` with your STB's IP address in each command.
+
+**Continue only if the detected device is a supported Jio JHS Series model and the displayed model, fingerprint and device details are correct.** Stop if the information is unexpected. Do not bypass the script's model or safety checks.
+
+After reviewing the status and dry-run output, start the full workflow:
+
+```bash
 ./jio_stb_root.sh --ip 192.168.1.100 full
 ```
 
-Type `YES` only after checking the displayed device and backup path. The script will:
+The full workflow performs these stages:
 
-1. Deploy the `tr069native` root toolchain.
-2. Back up and unlock the bootloader, then reboot.
-3. Back up and flash Magisk-patched boot, then reboot.
+1. Deploys the `tr069native` root toolchain.
+2. Backs up and modifies the bootloader environment, then reboots.
+3. Backs up the stock boot image, installs the Magisk-patched boot image, then reboots.
 
-For a slower, stage-by-stage workflow, run `root`, `unlock`, and `magisk` separately as shown in the [main README](README.md#quick-start).
+Environment and boot backups are created automatically by the script.
 
-## 3. Approve Shell in Magisk (once)
+Review the displayed device information and backup location carefully. Confirm the operation only when you are certain the detected STB is one of the supported JHS models and the backup location is correct.
 
-On the TV, open **Magisk** → **Superuser** → enable **Shell**.
+For a stage-by-stage procedure, use the separate `root`, `unlock` and `magisk` commands documented in the [main README](README.md#quick-start).
 
-Verify from your computer:
+## 3. Verify Root Access in Magisk
+
+After the STB reboots, open **Magisk → Superuser** on the TV.
+
+Approve the **Shell** request if prompted.
+
+Check root access from your computer:
 
 ```bash
 adb shell "su -c id"
-# uid=0(root) ... context=u:r:magisk:s0
 ```
 
-## 4. Keep backups and know how to revert
+A successful result should contain:
 
-Automatic backups are in `backups/<timestamp>/`. Keep at least one private offline copy.
+```text
+uid=0(root)
+```
+
+If the command returns `Permission denied`, open Magisk's Superuser section and check whether Shell access has been denied.
+
+Approve the request and run the verification command again. Do not assume root access is working until the command succeeds.
+
+## 4. Backups and Recovery
+
+Automatic environment and boot backups are saved under:
+
+```text
+backups/<timestamp>/
+```
+
+Keep at least one verified copy in a secure, offline location.
+
+Never publish or share these files. They may contain device-specific information.
+
+### Restore the Stock Boot Image
+
+To restore the stock boot image and remove the Magisk-patched boot image, use the backup made from this same STB:
 
 ```bash
-# Restore stock boot (remove Magisk)
 ./jio_stb_root.sh --ip 192.168.1.100 restore-boot backups/<timestamp>/boot_stock.img
+```
 
-# Restore the original environment (only after restoring matching stock images)
+### Restore the Original Environment
+
+To restore the original environment partition, use the matching backup from this same STB and firmware:
+
+```bash
 ./jio_stb_root.sh --ip 192.168.1.100 restore-env backups/<timestamp>/env_part.bin
 ```
 
-For the optional full partition backup and its restore helper, see [Backups](README.md#backups) and [Restore](README.md#restore) in the main README.
+**Never mix backups between devices or firmware versions.**
+
+Restore only images taken from the same STB and a compatible firmware build. Follow the recovery order and prerequisites in the [main README](README.md#restore). If the README requires matching stock images to be restored first, do not restore the environment partition on its own.
+
+For full partition backups and the separate restore helper, see [Backups](README.md#backups) and [Restore](README.md#restore) in the main README.
+
+---
+
+## Compatibility Notes
+
+The rooting toolkit and FranklinGApps module have been tested on these Jio JHS Series devices:
+
+- Jio B200 V5
+- Jio C200 V3
+- Jio C200 V5
+- Jio D200 V3
+
+Compatibility can still vary with firmware versions and hardware revisions. Check the detected device details and make a verified backup before proceeding.
+
+**FranklinGApps** is an independent community project and is not affiliated with, endorsed by or supported by Jio.
